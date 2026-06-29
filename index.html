@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Chatbot Playground</title>
+    <meta name="description" content="An interactive Python chatbot simulator showing rule-based responses, loops, and conditional code execution.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Side Toggle Button & Drawer Backdrop -->
+    <button id="toggle-rules-btn" class="side-toggle-btn" title="Open Rules & Settings">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(90deg); margin-bottom: 6px;"><path d="M12 2a10 10 0 0 0-7.75 16.35l.08.1L3 21l2.55-1.33.1.08A10 10 0 1 0 12 2zm0 13v.01M12 9a2 2 0 1 1-2 2"/></svg>
+        Rules & Config
+    </button>
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+    <header class="app-header">
+        <div class="header-logo">
+            <svg class="logo-icon" viewBox="0 0 24 24" width="28" height="28">
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 0 0-7.75 16.35l.08.1L3 21l2.55-1.33.1.08A10 10 0 1 0 12 2zm0 13v.01M12 9a2 2 0 1 1-2 2"/>
+            </svg>
+            <div class="logo-text">
+                <h1>Python Chatbot Playground</h1>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button id="reset-app-btn" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                Reset Playground
+            </button>
+        </div>
+    </header>
+
+    <main class="app-container">
+        <!-- Left Panel: Control Panel & Rule Editor -->
+        <section class="panel control-panel" id="panel-controls">
+            <div class="panel-header">
+                <h2>Task Specification</h2>
+                <button id="close-rules-btn" class="btn-close" title="Close Panel">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="panel-body">
+                <!-- User Profile Card -->
+                <div class="user-profile-card">
+                    <h3>User Profile</h3>
+                    <div class="profile-info">
+                        <span class="avatar">👤</span>
+                        <span id="active-username" class="username-display">Guest</span>
+                    </div>
+                    <button id="change-user-btn" class="btn btn-secondary btn-block btn-sm">Logout</button>
+                </div>
+
+                <div class="task-card">
+                    <h3>Goal: AI-Powered Chatbot</h3>
+                    <p>Build a chatbot that answers any conversational queries using LLMs, with custom behavior overrides.</p>
+                    <div class="key-concepts">
+                        <span class="concept">Generative AI</span>
+                        <span class="concept">System Prompts</span>
+                        <span class="concept">API Integration</span>
+                        <span class="concept">Fallback Loops</span>
+                    </div>
+                </div>
+
+                <div class="rules-editor">
+                    <h3>AI System Rules</h3>
+                    <p class="section-desc">These custom behavior rules are injected into the AI's system instructions to override default responses.</p>
+                    
+                    <div id="rules-list" class="rules-list">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <form id="add-rule-form" class="add-rule-form">
+                        <h4>Add Custom Branch</h4>
+                        <div class="form-group">
+                            <label for="rule-keywords">If input contains (comma-separated):</label>
+                            <input type="text" id="rule-keywords" placeholder="e.g., color, favourite" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rule-response">Then reply with:</label>
+                            <input type="text" id="rule-response" placeholder="e.g., I like electric blue!" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Add Code Branch
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Saved Chat History List -->
+                <div class="history-section">
+                    <h3>Daily Chat History</h3>
+                    <p class="section-desc">Select a past conversation to reload from MongoDB:</p>
+                    <div id="history-list" class="history-list">
+                        <div class="history-empty">No saved chats found.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Playground -->
+        <section class="panel playground-panel" id="panel-playground">
+            <div class="panel-header">
+                <h2>Chat Arena</h2>
+            </div>
+            
+            <div class="panel-body" id="chat-arena-body">
+                <div class="chat-wrapper">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message system">
+                            <div class="msg-content">
+                                Welcome to the Chatbot Arena! Type "hello", "how are you", or "bye" to see it run.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <form id="chat-form">
+                            <input type="text" id="chat-input" placeholder="Type a message..." autocomplete="off">
+                            <button type="submit" class="btn btn-primary" id="chat-send-btn">
+                                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>Created for Antigravity Coding Workspace. Supports visual execution trace, Python rule generation, and interactive standard I/O.</p>
+    </footer>
+
+    <!-- Authentication Modal Overlay -->
+    <div id="username-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="auth-title">Log In to Playground</h3>
+            <p id="auth-desc">Enter your credentials to access the chatbot and restore your chat history.</p>
+            
+            <div id="auth-error-banner" class="auth-error-banner hidden"></div>
+            
+            <form id="username-form">
+                <div class="form-group">
+                    <input type="text" id="username-input" placeholder="Username" required autocomplete="off">
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <input type="password" id="password-input" placeholder="Password" required>
+                </div>
+                <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-block" style="margin-top: 20px;">Log In</button>
+            </form>
+            
+            <div class="auth-toggle-container" style="margin-top: 20px;">
+                <a href="#" id="auth-toggle-link" data-mode="login">Don't have an account? Sign Up</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

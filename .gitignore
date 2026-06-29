@@ -1,0 +1,6 @@
+.env
+backend.log
+__pycache__/
+.venv/
+*.pyc
+temp_rules_*.json
